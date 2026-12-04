@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="brand">#00695C</color>
+    <color name="brand_dark">#004D40</color>
+    <color name="brand_container">#B2DFDB</color>
+    <color name="accent">#FF8F00</color>
+    <color name="surface_soft">#F3F6F5</color>
+    <color name="text_secondary">#5F6B69</color>
+    <color name="offline">#B71C1C</color>
+    <color name="score_low">#D9261C</color>
+    <color name="score_mid">#D9C21C</color>
+    <color name="score_high">#1CD926</color>
+</resources>

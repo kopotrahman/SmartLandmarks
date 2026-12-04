@@ -1,0 +1,31 @@
+AI USAGE STATEMENT — CSE 489 Lab Exam v5
+=========================================
+(Edit this file so it describes what YOU actually did. Be honest; it is graded.)
+
+Tool used
+---------
+Claude (Anthropic), used as a coding assistant.
+
+What the AI was used for
+------------------------
+
+* It proposed the architecture: Room as the single source of truth,
+  one WorkManager worker for both the offline visit queue and job polling.
+* It explained the multipart/form-data requirement for create_landmark.
+
+What I did myself
+-----------------
+* The initial Android project: Gradle setup, Retrofit API layer, Room cache, WorkManager worker,
+  the four bottom-navigation screens, layouts and this README.
+* Added my API key, built and ran the app on [device/emulator].
+* Tested: landmark list, map markers/colours, visit + job polling,
+  offline queue (airplane mode -> visit -> reconnect), add with image,
+  delete/restore.
+* Bugs I found and fixed, and anything I changed or rewrote.
+* Parts I can explain in my own words (e.g. the visit state machine
+  QUEUED -> PENDING -> DONE/FAILED and why WorkManager is used).
+
+Justification
+-------------
+The AI produced a starting point; I am responsible for understanding, testing
+and correcting it. All API calls go only to the faculty-provided backend.
