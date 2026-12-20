@@ -198,6 +198,17 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    /** The new pin may be far from the current map view, so offer to jump to it. */
+    fun showLandmarkCreated(id: String, lat: Double, lon: Double) {
+        Snackbar.make(root, "Landmark created (id $id)", Snackbar.LENGTH_LONG)
+            .setAnchorView(bottomNav)
+            .setAction("View on map") {
+                landmarksVm.mapFocus.value = lat to lon
+                bottomNav.selectedItemId = R.id.nav_map
+            }
+            .show()
+    }
+
     fun snackbar(message: String) {
         Snackbar.make(root, message, Snackbar.LENGTH_LONG).setAnchorView(bottomNav).show()
     }

@@ -22,7 +22,7 @@ class AddViewModel(app: Application) : AndroidViewModel(app) {
     private val repo = (app as LandmarkApp).repository
 
     sealed class Event {
-        data class Created(val id: String) : Event()
+        data class Created(val id: String, val lat: Double, val lon: Double) : Event()
         data class Error(val error: Throwable) : Event()
     }
 
@@ -62,7 +62,7 @@ class AddViewModel(app: Application) : AndroidViewModel(app) {
             repo.createLandmark(title, lat, lon, imageFile.value)
                 .onSuccess {
                     imageFile.value = null
-                    _events.trySend(Event.Created(it))
+                    _events.trySend(Event.Created(it, lat, lon))
                 }
                 .onFailure { _events.trySend(Event.Error(it)) }
             submitting.value = false

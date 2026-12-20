@@ -44,6 +44,15 @@ class MapFragment : Fragment(R.layout.fragment_map) {
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                launch {
+                    vm.mapFocus.collect { focus ->
+                        if (focus != null) {
+                            map?.controller?.setZoom(15.0)
+                            map?.controller?.setCenter(GeoPoint(focus.first, focus.second))
+                            vm.mapFocus.value = null
+                        }
+                    }
+                }
                 vm.landmarks.collect { list ->
                     renderMarkers(list)
                     val min = list.minOfOrNull { it.score } ?: 0.0

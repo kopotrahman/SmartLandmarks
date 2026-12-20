@@ -135,7 +135,7 @@ class AddFragment : Fragment(R.layout.fragment_add) {
                     vm.events.collect { event ->
                         when (event) {
                             is AddViewModel.Event.Created -> {
-                                main.snackbar("Landmark created (id ${event.id})")
+                                main.showLandmarkCreated(event.id, event.lat, event.lon)
                                 titleInput.setText("")
                                 titleLayout.error = null
                             }

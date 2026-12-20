@@ -25,12 +25,16 @@ class LandmarksViewModel(app: Application) : AndroidViewModel(app) {
         repo.activeLandmarks.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
     val sortDescending = MutableStateFlow(true)
-    val minScore = MutableStateFlow(0.0)
+    /** null = no minimum. Scores can be negative, so 0 is not a safe "show everything" default. */
+    val minScore = MutableStateFlow<Double?>(null)
+
+    /** (lat, lon) the map should move to, e.g. a landmark that was just added. Cleared by the map. */
+    val mapFocus = MutableStateFlow<Pair<Double, Double>?>(null)
 
     /** List tab: filtered by minimum score and sorted by score. */
     val visibleLandmarks: StateFlow<List<LandmarkEntity>> =
         combine(landmarks, sortDescending, minScore) { list, desc, min ->
-            val filtered = list.filter { it.score >= min }
+            val filtered = if (min == null) list else list.filter { it.score >= min }
             if (desc) filtered.sortedByDescending { it.score } else filtered.sortedBy { it.score }
         }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 

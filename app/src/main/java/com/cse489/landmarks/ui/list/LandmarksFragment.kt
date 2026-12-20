@@ -20,14 +20,14 @@ import com.cse489.landmarks.ui.MainActivity
 import com.cse489.landmarks.util.Formatters
 import com.google.android.material.button.MaterialButton
 import kotlinx.coroutines.launch
-import kotlin.math.ceil
+import kotlin.math.roundToInt
 
 class LandmarksFragment : Fragment(R.layout.fragment_landmarks) {
 
     private val vm: LandmarksViewModel by activityViewModels()
 
-    /** SeekBar works in steps of 0.5 score points. */
-    private val stepsPerPoint = 2
+    /** The SeekBar spans the lowest to the highest score in this many steps. */
+    private val seekSteps = 100
 
     @SuppressLint("NotifyDataSetChanged")
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -58,7 +58,15 @@ class LandmarksFragment : Fragment(R.layout.fragment_landmarks) {
 
         minSeek.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(seekBar: SeekBar, progress: Int, fromUser: Boolean) {
-                if (fromUser) vm.minScore.value = progress.toDouble() / stepsPerPoint
+                if (!fromUser) return
+                val all = vm.landmarks.value
+                val low = all.minOfOrNull { it.score } ?: return
+                val high = all.maxOf { it.score }
+                vm.minScore.value = when (progress) {
+                    0 -> null // far left: no minimum, show everything
+                    seekSteps -> high
+                    else -> low + (high - low) * progress / seekSteps
+                }
             }
             override fun onStartTrackingTouch(seekBar: SeekBar) {}
             override fun onStopTrackingTouch(seekBar: SeekBar) {}
@@ -80,15 +88,20 @@ class LandmarksFragment : Fragment(R.layout.fragment_landmarks) {
                 }
                 launch {
                     vm.landmarks.collect { all ->
-                        // SeekBar range follows the highest score in the data.
-                        val maxScore = all.maxOfOrNull { it.score } ?: 0.0
-                        minSeek.max = maxOf(1, ceil(maxScore * stepsPerPoint).toInt())
-                        if (vm.minScore.value > maxScore) vm.minScore.value = 0.0
-                        minSeek.progress = (vm.minScore.value * stepsPerPoint).toInt()
+                        // SeekBar range follows the lowest and highest score (both may be negative).
+                        val low = all.minOfOrNull { it.score } ?: 0.0
+                        val high = all.maxOfOrNull { it.score } ?: 0.0
+                        val current = vm.minScore.value
+                        val min = current?.takeIf { it > low && it <= high }
+                        if (min != current) vm.minScore.value = min
+                        minSeek.max = seekSteps
+                        minSeek.isEnabled = high > low
+                        minSeek.progress =
+                            if (min == null) 0 else ((min - low) / (high - low) * seekSteps).roundToInt()
                     }
                 }
                 launch {
-                    vm.minScore.collect { min -> minLabel.text = "Min score: ${Formatters.score(min)}" }
+                    vm.minScore.collect { min -> minLabel.text = "Min score: ${min?.let(Formatters::score) ?: "Any"}" }
                 }
                 launch {
                     vm.sortDescending.collect { desc ->

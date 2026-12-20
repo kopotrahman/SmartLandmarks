@@ -88,7 +88,20 @@ class LandmarkRepository(
                 )
             }
             if (res.id == null) throw ApiException(200, res.error, res.error ?: "Server did not return an id.")
-            refreshLandmarks() // pick up the new landmark + its image path
+            // Pick up the new landmark + its image path. If that fails, cache it ourselves so it still shows.
+            refreshLandmarks().onFailure {
+                res.id.toIntOrNull()?.let { newId ->
+                    landmarkDao.upsertAll(
+                        listOf(
+                            LandmarkEntity(
+                                id = newId, title = title, lat = lat, lon = lon, image = null,
+                                score = 0.0, visitCount = 0, avgDistance = null,
+                                isActive = true, updatedAt = System.currentTimeMillis()
+                            )
+                        )
+                    )
+                }
+            }
             res.id
         }
 
