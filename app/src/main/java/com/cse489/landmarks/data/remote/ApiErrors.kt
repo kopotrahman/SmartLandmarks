@@ -11,7 +11,7 @@ class ApiException(
     val errorKey: String?,
     message: String
 ) : Exception(message) {
-    val isInvalidKey: Boolean get() = httpCode == 403 || errorKey == "invalid_or_expired_key"
+    val isInvalidKey: Boolean get() = errorKey == "invalid_or_expired_key"
 }
 
 /** Runs an API call and converts Retrofit's HttpException into an ApiException. */
@@ -32,10 +32,11 @@ fun HttpException.toApiException(): ApiException {
 private fun friendlyMessage(code: Int, key: String?): String {
     val suffix = key?.let { " ($it)" } ?: ""
     return when {
-        key == "invalid_or_expired_key" || code == 403 ->
+        key == "invalid_or_expired_key" ->
             "The server rejected your API key (invalid_or_expired_key). Check API_KEY in ApiConfig.kt."
         key == "job_not_found" -> "The server could not find this visit job."
         code == 400 -> "The request was missing required fields$suffix."
+        code == 403 -> "The server refused the request (HTTP 403)$suffix."
         code == 404 -> "Not found on the server$suffix."
         code >= 500 -> "Server error ($code). Please try again later."
         else -> "Request failed with HTTP $code$suffix."

@@ -1,7 +1,6 @@
 package com.cse489.landmarks.data.remote
 
 import okhttp3.MultipartBody
-import okhttp3.RequestBody
 import retrofit2.http.Body
 import retrofit2.http.Field
 import retrofit2.http.FormUrlEncoded
@@ -35,13 +34,17 @@ interface ApiService {
         @Query("action") action: String = "get_job_status"
     ): JobResponse
 
-    /** Must be multipart/form-data, otherwise PHP's $_FILES is empty. */
+    /**
+     * Must be multipart/form-data, otherwise PHP's $_FILES is empty.
+     * Text fields are MultipartBody.Part, not @Part("name") RequestBody: the latter adds a
+     * "Content-Transfer-Encoding" header to each part, which the server's firewall rejects with a 403.
+     */
     @Multipart
     @POST("api.php")
     suspend fun createLandmark(
-        @Part("title") title: RequestBody,
-        @Part("lat") lat: RequestBody,
-        @Part("lon") lon: RequestBody,
+        @Part title: MultipartBody.Part,
+        @Part lat: MultipartBody.Part,
+        @Part lon: MultipartBody.Part,
         @Part image: MultipartBody.Part?,
         @Query("action") action: String = "create_landmark"
     ): CreateResponse

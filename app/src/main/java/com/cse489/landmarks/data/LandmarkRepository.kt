@@ -14,7 +14,6 @@ import kotlinx.coroutines.flow.Flow
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.MultipartBody
 import okhttp3.RequestBody.Companion.asRequestBody
-import okhttp3.RequestBody.Companion.toRequestBody
 import java.io.File
 
 /**
@@ -73,7 +72,6 @@ class LandmarkRepository(
 
     suspend fun createLandmark(title: String, lat: Double, lon: Double, image: File?): Result<String> =
         runCatching {
-            val text = "text/plain".toMediaType()
             val imagePart = image?.let {
                 MultipartBody.Part.createFormData(
                     "image", it.name, it.asRequestBody("image/jpeg".toMediaType())
@@ -81,9 +79,9 @@ class LandmarkRepository(
             }
             val res = apiCall {
                 api.createLandmark(
-                    title = title.toRequestBody(text),
-                    lat = lat.toString().toRequestBody(text),
-                    lon = lon.toString().toRequestBody(text),
+                    title = MultipartBody.Part.createFormData("title", title),
+                    lat = MultipartBody.Part.createFormData("lat", lat.toString()),
+                    lon = MultipartBody.Part.createFormData("lon", lon.toString()),
                     image = imagePart
                 )
             }
