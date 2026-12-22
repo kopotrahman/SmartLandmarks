@@ -5,6 +5,7 @@ import android.os.Bundle
 import android.view.View
 import android.widget.SeekBar
 import android.widget.TextView
+import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Lifecycle
@@ -19,6 +20,7 @@ import com.cse489.landmarks.ui.LandmarksViewModel
 import com.cse489.landmarks.ui.MainActivity
 import com.cse489.landmarks.util.Formatters
 import com.google.android.material.button.MaterialButton
+import com.google.android.material.textfield.TextInputEditText
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
@@ -52,6 +54,10 @@ class LandmarksFragment : Fragment(R.layout.fragment_landmarks) {
         recycler.layoutManager = LinearLayoutManager(requireContext())
         recycler.adapter = adapter
 
+        view.findViewById<TextInputEditText>(R.id.searchInput).doAfterTextChanged {
+            vm.searchQuery.value = it?.toString().orEmpty()
+        }
+
         swipe.setOnRefreshListener { vm.refresh() }
 
         sortButton.setOnClickListener { vm.sortDescending.value = !vm.sortDescending.value }
@@ -83,7 +89,13 @@ class LandmarksFragment : Fragment(R.layout.fragment_landmarks) {
                         adapter.submitList(list) { if (rangeChanged) adapter.notifyDataSetChanged() }
                         countLabel.text = "Showing ${list.size} of ${all.size}"
                         empty.visibility = if (list.isEmpty()) View.VISIBLE else View.GONE
-                        empty.text = if (all.isEmpty()) "No landmarks yet. Pull down to refresh." else "No landmarks match this minimum score."
+                        val query = vm.searchQuery.value.trim()
+                        empty.text = when {
+                            all.isEmpty() -> "No landmarks yet. Pull down to refresh."
+                            query.isEmpty() -> "No landmarks match this minimum score."
+                            vm.minScore.value == null -> "No landmarks match \"$query\"."
+                            else -> "No landmarks match \"$query\" with this minimum score."
+                        }
                     }
                 }
                 launch {
